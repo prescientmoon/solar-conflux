@@ -1,0 +1,1 @@
+- [constant-work-undo](./constant-work-undo): Continuous game state rewind with logarithmic memory usage and per frame complexity.
