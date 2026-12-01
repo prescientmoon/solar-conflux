@@ -18,12 +18,52 @@ const Cell = struct {
     snapshot: GameState,
     tick: Tick,
     is_pigeon: bool = false,
-    is_boundary: bool = false,
 };
 
-const History = BoundedArray(1024, State);
+const max_history = 340;
+const History = struct {
+    states: [max_history]State = undefined,
+    start: usize = 0,
+    len: usize = 0,
+
+    fn getPtr(self: *History, ix: usize) *State {
+        return &self.states[@mod(self.start + ix, self.states.len)];
+    }
+
+    fn getPtrConst(self: *const History, ix: usize) *const State {
+        return &self.states[@mod(self.start + ix, self.states.len)];
+    }
+
+    fn append(self: *History, state: State) void {
+        self.getPtr(self.len).* = state;
+        if (self.len == self.states.len) {
+            self.start += 1;
+        } else {
+            self.len += 1;
+        }
+    }
+
+    fn constIterator(self: *const History) ConstIterator {
+        return .{ .history = self };
+    }
+
+    const ConstIterator = struct {
+        history: *const History,
+        at: usize = 0,
+
+        fn next(self: *ConstIterator) ?*const State {
+            if (self.at == self.history.len) return null;
+
+            const res = self.history.getPtrConst(self.at);
+            self.at += 1;
+            return res;
+        }
+    };
+};
+
+const max_cells = 32;
 const State = struct {
-    cells: BoundedArray(32, Cell) = .empty,
+    cells: BoundedArray(max_cells, Cell) = .empty,
     tick: Tick = 0,
 
     // Checks a fer of the base invariants of the data structure. Notably, this
@@ -46,7 +86,7 @@ const Context = struct {
     game: GameState = .initial,
 
     // Here for rendering purposes
-    history: History = .empty,
+    history: History = .{},
 
     fn forwards(self: *Context) void {
         self.state.cells.append(.{
@@ -80,11 +120,6 @@ const Context = struct {
         return self.state.tick - curr.tick;
     }
 
-    fn isBoundary(self: *const Context, ix: usize) bool {
-        const curr_gap = self.gapForwardsFrom(ix);
-        return self.tilCurrent(ix + 1) == curr_gap;
-    }
-
     fn isPigeon(self: *const Context, ix: usize) bool {
         if (ix >= self.state.cells.len) return false;
         return self.state.cells.get(ix).is_pigeon;
@@ -98,20 +133,14 @@ const Context = struct {
             while (ix > 0) : (ix -= 1) {
                 defer self.state.sanityCheck();
 
-                const curr_gap = self.gapForwardsFrom(ix);
-                const prev_gap = self.gapBackwardsFrom(ix);
+                const gap_next = self.gapForwardsFrom(ix);
+                const gap_prev = self.gapBackwardsFrom(ix);
 
-                if (curr_gap + prev_gap <= self.tilCurrent(ix + 1) + 2) {
+                if (gap_next + gap_prev <= self.tilCurrent(ix + 1) + 2) {
                     _ = self.state.cells.orderedRemove(ix);
                     continue;
                 } else if (self.isPigeon(ix)) break;
             }
-        }
-    }
-
-    fn debugFlags(self: *Context) void {
-        for (self.state.cells.slice(), 0..) |*curr, ix| {
-            curr.is_boundary = self.isBoundary(ix);
         }
     }
 
@@ -123,9 +152,6 @@ const Context = struct {
             const last = self.state.cells.last();
             if (last.tick + 2 == self.state.tick) {
                 self.spawnPigeon(self.state.cells.len - 1);
-            } else if (last.tick + 1 != self.state.tick) {
-                std.log.err("Weird tick difference: {} and {}", .{ last.tick, self.state.tick });
-                return;
             }
         }
 
@@ -137,11 +163,8 @@ const Context = struct {
 
         var ix: usize = 0;
         while (ix < self.state.cells.len) : (ix += 1) {
-            const curr = self.state.cells.get(ix);
-            const curr_gap = self.gapForwardsFrom(ix);
-            const to_present = self.state.tick - curr.tick - curr_gap;
-            // std.log.debug("{} {} {} {} {}", .{ ix, curr.tick, self.state.tick, curr_gap, to_present });
-            if (curr_gap >= to_present + 2) {
+            const gap_next = self.gapForwardsFrom(ix);
+            if (gap_next >= self.tilCurrent(ix + 1) + 2) {
                 self.spawnPigeon(ix);
                 ix += 1;
             }
@@ -189,13 +212,17 @@ const Context = struct {
     }
 };
 
+var screenHeight: i32 = 0;
+
+// The coordinates are flipped lol (I decided it looked better this way after
+// the fact).
 fn renderCell(x: u32, y: u32, color: rl.Color) void {
     const cell_padding = 1;
-    const cell_size = 10;
+    const cell_size = 8;
 
     rl.drawRectangle(
-        @intCast(x * cell_size + (x + 1) * cell_padding),
         @intCast(y * cell_size + (y + 1) * cell_padding),
+        screenHeight - cell_size - @as(i32, @intCast(x * cell_size + (x + 1) * cell_padding)),
         cell_size,
         cell_size,
         color,
@@ -226,42 +253,52 @@ fn renderState(state: *const State, y: u32) void {
 }
 
 fn renderHistory(history: *const History) void {
-    for (history.constSlice(), 0..) |*entry, ix| renderState(entry, @intCast(ix));
+    var ix: u32 = 0;
+    var iter = history.constIterator();
+    while (iter.next()) |entry| : (ix += 1) {
+        renderState(entry, @intCast(ix));
+    }
 }
 
-pub fn main() anyerror!void {
-    const screenWidth = 800;
-    const screenHeight = 450;
-
-    rl.initWindow(screenWidth, screenHeight, "constant-work-undo");
+pub fn main(init: std.process.Init) anyerror!void {
+    rl.initWindow(1024, 1024, "constant-work-undo");
     defer rl.closeWindow();
 
     rl.setTargetFPS(60);
 
     var context: Context = .{};
 
-    for (0..64) |_| {
-        context.forwards();
-    }
-    for (0..64) |_| {
-        context.backwards();
-    }
-    for (0..50) |_| {
-        context.forwards();
-    }
-    for (0..30) |_| {
-        context.backwards();
-    }
-    for (0..10) |_| {
-        context.forwards();
-    }
+    var source: std.Random.IoSource = .{ .io = init.io };
+    const rand = source.interface();
 
+    var steps: isize = 0;
     while (!rl.windowShouldClose()) {
-        // Update
+        for (0..4) |_| {
+            if (steps == 0) {
+                steps = rand.int(i4);
+            }
+
+            if (steps > 0) {
+                if (context.state.cells.len == max_cells) {
+                    steps = -64;
+                } else {
+                    context.forwards();
+                    steps -= 1;
+                }
+            } else if (steps < 0) {
+                if (context.state.cells.len == 0) {
+                    steps = 128;
+                } else {
+                    context.backwards();
+                    steps += 1;
+                }
+            }
+        }
 
         // Draw
         rl.beginDrawing();
         defer rl.endDrawing();
+        screenHeight = rl.getScreenHeight();
 
         rl.clearBackground(.white);
         renderHistory(&context.history);
