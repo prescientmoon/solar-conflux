@@ -21,9 +21,11 @@ function lerp(a, b, t)
 	return a + (b - a) * t
 end
 
+function round(n)
+  return math.floor(n + 0.5)
+end
 
--- clamp between 2 values
-function clamp(low, n, high)
+function clamp(low, high, n)
 	return math.min(math.max(low, n), high)
 end
 
@@ -71,4 +73,8 @@ local theme = {
 
 function ink(ix, raw)
 	fromHex(theme[ix + 1], raw)
+end
+
+function noink()
+	love.graphics.setColor(1, 1, 1, 1)
 end

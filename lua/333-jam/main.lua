@@ -1,10 +1,22 @@
+tick = require "libs.tick" -- framerate lock library
+
 require "scripts.helpers"
+require "scripts.hex"
+require "scripts.map"
 
 gameWidth, gameHeight = 240, 180
 
 local windowWidth, windowHeight = love.window.getDesktopDimensions()
-function love.resize(w, h)
+function love.resize(_w, _h)
 	windowWidth, windowHeight = love.graphics.getDimensions()
+
+	scale = math.min(
+		math.floor(windowWidth / gameWidth),
+		math.floor(windowHeight / gameHeight)
+	)
+
+	paddingX = math.floor((windowWidth - scale * gameWidth) / 2)
+	paddingY = math.floor((windowHeight - scale * gameHeight) / 2)
 end
 
 function love.load()
@@ -12,6 +24,10 @@ function love.load()
 	love.window.setTitle(':3')
 	love.window.setMode(windowWidth, windowHeight, { vsync = true })
 	gameCanvas = love.graphics.newCanvas(gameWidth, gameHeight, { type = '2d', readable = true })
+	tick.framerate = 60
+	tick.rate = 0.0166667
+	love.resize()
+	initAll()
 end
 
 function love.draw()
@@ -21,32 +37,26 @@ function love.draw()
 	draw()
 	love.graphics.setCanvas()
 	love.graphics.setBlendMode("alpha", "premultiplied")
-
-	local scale = math.min(
-		math.floor(windowWidth / gameWidth),
-		math.floor(windowHeight / gameHeight)
-	)
-
-	local paddingX = math.floor((windowWidth - scale * gameWidth) / 2)
-	local paddingY = math.floor((windowHeight - scale * gameHeight) / 2)
 	love.graphics.draw(gameCanvas, paddingX, paddingY, 0, scale, scale)
 end
 
 function draw()
-	ink(1)
-	love.graphics.rectangle(
-		"fill",
-		0,
-		0,
-		240,
-		180
-	)
-	ink(2)
-	love.graphics.rectangle(
-		"fill",
-		0,
-		10,
-		240,
-		160
-	)
+	mapDraw()
+end
+
+-- Resets progress
+function initAll()
+	mapInit()
+	print(mapGet(0, 0))
+end
+
+function love.update(dt)
+	mapUpdate()
+end
+
+function mousePos()
+	local ax, ay = love.mouse.getPosition()
+	local x = (ax - paddingX) / scale
+	local y = (ay - paddingY) / scale
+	return x, y
 end
