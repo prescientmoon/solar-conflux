@@ -1,10 +1,17 @@
--- Transitions from/to the map
-local tfx, tfy, tstart, tkind, tmidcallback, tendcallback
-local tduration = 40
+local transSfx = love.audio.newSource("sfx/Misc_MonsterGrowl.wav", "static")
+transSfx:setPitch(2.5)
+transSfx:setVolume(0.8)
 
-function transStart(x, y, kind, midcallback, endcallback)
+-- Transitions from/to the map
+local tfx, tfy, tstart, tkind, tmidcallback, tendcallback, tduration, tcolors
+local tbaseduration = 40
+
+function transStart(x, y, kind, midcallback, endcallback, colors, mult)
 	tfx, tfy, tkind, tmidcallback, tendcallback = x, y, kind, midcallback, endcallback
+	tduration = tbaseduration * (mult or 1)
+	tcolors = colors or { 1, 0 }
 	tstart = tick.frame
+	transSfx:clone():play()
 end
 
 function transitioning()
@@ -33,10 +40,9 @@ function transDraw()
 	if tkind == "in" then t = 1 - t end
 	local sx, sy = mapHexToPixel(tfx, tfy)
 
-	local cols = { 1, 0 }
-	for j, col in ipairs(cols) do
-		local tmin = math.max(0, t * (#cols + 1) - j)
-		local tmax = math.min(1, t * (#cols + 1) - j + 1)
+	for j, col in ipairs(tcolors) do
+		local tmin = math.max(0, t * (#tcolors + 1) - j)
+		local tmax = math.min(1, t * (#tcolors + 1) - j + 1)
 		ink(col)
 		for i = round(tmin * gameWidth * 1.3), round(tmax * gameWidth * 1.3) do
 			local r = i

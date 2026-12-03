@@ -13,6 +13,7 @@ local charSprites = {
 	devil_smug = love.graphics.newImage("sprites/devil_smug.png"),
 	devil_laughing = love.graphics.newImage("sprites/devil_laugh.png"),
 	devil_huh = love.graphics.newImage("sprites/devil_huh.png"),
+	devil_stare = love.graphics.newImage("sprites/devil_stare.png"),
 	devil = love.graphics.newImage("sprites/devil_blank.png")
 }
 
@@ -57,17 +58,29 @@ local function dbClear()
 	table.insert(builderTarget, { type="clear" })
 end
 
-local function dbNext()
+local function dbHold()
 	table.insert(builderTarget, { type="hold" })
-	table.insert(builderTarget, { type="clear" })
+end
+
+local function dbNext()
+	dbHold()
+	dbClear()
 end
 
 local function dbPose(pose)
 	table.insert(builderTarget, { type="pose", data=pose })
 end
 
+local function dbCallback(cb)
+	table.insert(builderTarget, { type="callback", data = cb })
+end
+
 local function dbMap()
-	table.insert(builderTarget, { type="map" })
+	dbCallback(function()
+		mapEnter(function()
+			clearText()
+		end)
+	end)
 end
 -- }}}
 -- {{{ Game start
@@ -227,16 +240,157 @@ function twoRoomDialogue(i)
 		dbText("Make of that what you will!")
 		dbText("...")
 		dbMap()
+	elseif i == 2 then
+		dbText("Third of the twos :O")
+		dbText("Threes are kind of important around these places, as you'll soon start to realise.")
+		dbNext()
+		dbText("It turns out the number of \"three\" rooms on any given row of these caves must be even!")
+		dbNext()
+		dbPose("smug")
+		dbText("I hope you're taking notes!")
+		dbText("...")
+		dbText("...")
+		dbHold()
+		dbMap()
+	elseif i == 3 then
+		dbPose("smug")
+		dbText("You might be wondering why I'm even putting you through this whole ordeal.")
+		dbNext()
+		dbPose("normal")
+		dbText("You are not the first soul God has cursed into such an adventure. You are also not the last.")
+		dbNext()
+		dbPose("stare")
+		dbText("I could just give you what you want, let you go, and yet...")
+		dbText("...")
+		dbNext()
+		dbText("...here I am, carefully carving out the insides of mountains, arranging rooms in peculiar patterns...")
+		dbNext()
+		dbPose("huh")
+		dbText("To what end?")
+		dbText("Surely the souls of your sons are not worth risking over such matters?")
+		dbNext()
+		dbPose("normal")
+		dbText("Odd as it might be though, I cannot find it in me to care about such things...")
+		dbNext()
+		dbPose("huh")
+		dbText("Perhaps I would, were I to spend more time on it...")
+		dbText("But time is running low...")
+		dbNext()
+		dbPose("scary")
+		dbText("Go now...")
+		dbMap()
+	elseif i == 4 then
+		dbPose("normal")
+		dbText("When's the last time you gazed at the moon?")
+		dbPose("smug")
+		dbText("It's a beatiful thing!")
+		dbNext()
+		dbPose("stare")
+		dbText("I often get caught in vicious cycles of not working on the things I'm supposed to be working on...")
+		dbNext()
+		dbText("Noticing the moon's out during the daytime is one thing that sometimes pulls me out of such cycles, if only for just a moment ~")
+		dbHold()
+		dbMap()
+	elseif i == 5 then
+		dbPose("stare")
+		dbText("You do not technically need to know this to solve my puzzles, but...")
+		dbNext()
+		dbPose("wow")
+		dbText("Have you noticed that no row of these caverns is duplicate-free? That is, they each contain at least one kind of room twice.")
+		dbNext()
+		dbPose("smug")
+		dbText("For most of them, it follows by what they call the \"Pigeonhole Principle\"!")
+		dbNext()
+		dbPose("laughing")
+		dbText("For the top and bottom rows, it follows by the map's geometry.")
+		dbNext()
+		dbPose("wow")
+		dbText("The more you know!")
+		dbHold()
+		dbMap()
+	elseif i == 6 then
+		dbPose("smug")
+		dbText("You might've caught onto this by now, but my cat is indeed one and the same with these caves.")
+		dbNext()
+		dbPose("huh")
+		dbText("Don't ask me how that works...")
+		dbHold()
+		dbMap()
+	elseif i == 7 then
+		dbPose("huh")
+		dbText("\"No matter how great or small your accomplishments, to take time to think about a difficult problem is a beautiful thing.\"")
+		dbNext()
+		dbPose("normal")
+		dbText("Just wanted to share a quote I recently came across and liked!")
+		dbNext()
+		dbPose("stare")
+		dbText("While in the grand scheme of things, our little adventure matters not...")
+		dbNext()
+		dbText("And while these minesweeper-style puzzles are not particularly difficult...")
+		dbNext()
+		dbText("I must say...")
+		dbText("Designing them all under time pressure (from God, of course) was quite fun!")
+		dbHold()
+		dbMap()
+	elseif i == 8 then
+		dbPose("stare")
+		dbText("I guess this is it, huh?")
+		dbText("You did well!")
+		dbNext()
+		dbPose("huh")
+		dbText("Umm, not sure what else there is to say...")
+		dbText("... ... ...")
+		dbNext()
+		dbPose("wow")
+		dbText("Worry not, for your sons are safe too!")
+		dbNext()
+		dbPose("smug")
+		dbText("Don't ask me how I know :3")
+		dbHold()
+		dbCallback(function()
+			transStart(2, 3, "in", function()
+				clearText()
+				credits()
+			end, nil, { 1, 0, 2, 0, 1, 2, 0, 2, 1, 2, 0, 1, 2, 0, 1, 0 }, 5)
+		end)
 	end
 end
 -- }}}
-
+-- {{{ Credits
+function credits(i)
+	builderTarget = {}
+	dbCharacter("universe")
+	dbText("Hi! I hope you had as much fun playing this as we had making it!")
+	dbNext()
+	dbText("I've been very busy with university, so I could only spend one of the jam's three days working on this...")
+	dbNext()
+	dbText("Still, what started as a joke \"Let's make a quick & silly anti-game about 3-filled minesweeper boards\"...")
+	dbNext()
+	dbText("...somehow turned into the jam game I'm the most proud of???")
+	dbNext()
+	dbText("Sowwy, sowwy...")
+	dbText("I'll stop with the yapping...")
+	dbNext()
+	dbText("This game was made by the following people:")
+	dbNext()
+	dbText("prescientmoon: programming, puzzle design, dialogue, icon / map art;")
+	dbNext()
+	dbText("moonberry: character art, story & lore, talking me out of some silly ideas;")
+	dbNext()
+	dbText("???: music;")
+	dbNext()
+	dbText("frogbox: play testing!")
+	dbNext()
+	dbText("you: playing <3")
+	dbNext()
+	-- TODO
+end
+-- }}}
+-- {{{ Implementation idk
 local dialogueBoxSprite = love.graphics.newImage("sprites/dialogue-box-light.png")
 
 function dialogueInit()
 	gameStartDialogue()
-	-- twoRoomDialogue(1)
-	-- temp
 	scene = "map"
 end
 
@@ -265,10 +419,14 @@ local iwy = 98
 local wh
 
 local function drawWord(fullword, word)
+	local dy = 0
 	if fullword == "\n" then
 		wx = iwx
 		wy = wy + mainFontSize + 2
 		return
+	elseif fullword == "~" then
+		wx = wx - 5
+		dy = 8
 	end
 
 	local w = math.ceil(mainFont:getWidth(fullword))
@@ -277,7 +435,7 @@ local function drawWord(fullword, word)
 		wy = wy + mainFontSize - 5
 	end
 	if word then
-		love.graphics.print(word, wx, wy)
+		love.graphics.print(word, wx, wy + dy)
 	end
 	wx = wx + w + 5
 end
@@ -352,7 +510,7 @@ local function sayChar(skipMode)
 	local ix = currentWordChars + 1
 	local char = currentWord:sub(ix, ix)
 	local amount = 3
-	if char == "^" or char == "." or char == "!" or char == "?" or char == "\"" then
+	if char == "^" or char == "." or char == "!" or char == "?" or char == "\"" or char == "&" or char == "/" then
 		amount = 20
 	elseif char == "," then
 		amount = 10
@@ -389,7 +547,7 @@ local function shouldWeActuallyWaitThough()
 	for _, head in ipairs(builderTarget) do
 		if head.type == "clear" then
 			break
-		elseif head.type == "map" then
+		elseif head.type == "callback" then
 			break
 		elseif head.type == "word" then
 			return true
@@ -399,7 +557,7 @@ local function shouldWeActuallyWaitThough()
 	return false
 end
 
-local function clearText()
+function clearText()
 	currentWords = {}
 	wh = nil
 end
@@ -460,8 +618,10 @@ function dialogueUpdate()
 			currentWord = head.data
 			currentWordChars = 0
 			sayChar(skipMode)
-		elseif head.type == "map" then
-			mapEnter(clearText)
+		elseif head.type == "callback" then
+			head.data()
+			character = nil
+			pose = nil
 			return
 		end
 
@@ -474,3 +634,4 @@ function dialogueUpdate()
 		::continue::
 	end
 end
+-- }}}
