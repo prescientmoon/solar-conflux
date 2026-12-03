@@ -181,7 +181,9 @@ function mapUpdate()
 		transStart(afx, afy, "out", function()
 			scene = "dialogue"
 			if tile == "2" then
-				twoRoomDialogue(5 + mapCountState("2", "known") - 1)
+				twoRoomDialogue(mapCountState("2", "known") - 1)
+			elseif tile == "1" then
+				oneRoomDialogue(mapCountState("1", "known") - 1)
 			end
 		end, nil)
 		astart, afx, afy = nil, nil, nil

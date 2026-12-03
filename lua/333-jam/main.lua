@@ -40,9 +40,9 @@ end
 function love.draw()
 	love.graphics.setFont(mainFont)
 	love.graphics.setBlendMode("alpha", "alphamultiply")
-	love.graphics.clear(ink(0, true))
+	love.graphics.clear(ink(background, true))
 	love.graphics.setCanvas{gameCanvas, stencil=true}
-	love.graphics.clear(ink(0, true))
+	love.graphics.clear(ink(background, true))
 	draw()
 	love.graphics.setCanvas()
 	love.graphics.setBlendMode("alpha", "premultiplied")
@@ -58,6 +58,7 @@ end
 
 -- Resets progress !!!
 function initAll()
+	background = 0
 	gameInit()
 	mapInit()
 	dialogueInit()

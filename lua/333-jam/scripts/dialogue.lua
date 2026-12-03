@@ -1,8 +1,12 @@
 local builderTarget
 
 -- {{{ Resources
+local uniSfx = love.audio.newSource("sfx/what_6a.wav", "static")
 local charSpeakSfx = {
-	universe = love.audio.newSource("sfx/what_6a.wav", "static"),
+	universe = uniSfx,
+	son1 = uniSfx,
+	son2 = uniSfx,
+	son3 = uniSfx,
 	devil_scary = love.audio.newSource("sfx/growly_6a.wav", "static"),
 	devil = love.audio.newSource("sfx/growly_6b.wav", "static")
 }
@@ -14,7 +18,10 @@ local charSprites = {
 	devil_laughing = love.graphics.newImage("sprites/devil_laugh.png"),
 	devil_huh = love.graphics.newImage("sprites/devil_huh.png"),
 	devil_stare = love.graphics.newImage("sprites/devil_stare.png"),
-	devil = love.graphics.newImage("sprites/devil_blank.png")
+	devil = love.graphics.newImage("sprites/devil_blank.png"),
+	son1 = love.graphics.newImage("sprites/son1.png"),
+	son2 = love.graphics.newImage("sprites/son1.png"),
+	son3 = love.graphics.newImage("sprites/son1.png"),
 }
 
 local charPitchMults = {
@@ -29,6 +36,12 @@ local charAmpMults = {
 	devil_huh = 2,
 	devil_smug = 1.5,
 	devil_laughing = 1.3
+}
+
+local nobop = {
+	son1 = true,
+	son2 = true,
+	son3 = true
 }
 
 local diagrams = {
@@ -78,6 +91,7 @@ end
 local function dbMap()
 	dbCallback(function()
 		mapEnter(function()
+			background = 0
 			clearText()
 		end)
 	end)
@@ -206,7 +220,7 @@ local function gameStartDialogue()
 	-- player go :3
 end
 -- }}}
--- {{{ Two roomrs
+-- {{{ Two rooms
 function twoRoomDialogue(i)
 	builderTarget = {}
 	dbCharacter("devil")
@@ -347,6 +361,7 @@ function twoRoomDialogue(i)
 		dbPose("smug")
 		dbText("Don't ask me how I know :3")
 		dbHold()
+		-- TODO: move this to the map
 		dbCallback(function()
 			transStart(2, 3, "in", function()
 				clearText()
@@ -354,6 +369,33 @@ function twoRoomDialogue(i)
 			end, nil, { 1, 0, 2, 0, 1, 2, 0, 2, 1, 2, 0, 1, 2, 0, 1, 0 }, 5)
 		end)
 	end
+end
+-- }}}
+-- {{{ One room
+function oneRoomDialogue(i)
+	builderTarget = {}
+	background = 2
+	if i == 0 then
+		dbCharacter("son1")
+		dbText("In front of you lies your first born son!!!")
+		dbNext()
+		dbText("He seems... frozen?")
+		dbText("You touch his face and...")
+	elseif i == 1 then
+		dbCharacter("son2")
+		dbText("Another one of your sons!")
+		dbText("This time you decide to be a bit more careful.")
+		dbNext()
+		dbText("You wrap your scarf around your hand before touching the boy only for...")
+	elseif i == 2 then
+		dbCharacter("son3")
+		dbText("Third time's the charm, they say...")
+		dbNext()
+		dbText("Is the devil tricking you? Is freeing your children's souls even a possibility?")
+		dbNext()
+		dbText("It seems like every time you encounter one, the walls around you shift until you suddenly find yourself in...")
+	end
+	dbMap()
 end
 -- }}}
 -- {{{ Credits
@@ -375,9 +417,9 @@ function credits(i)
 	dbNext()
 	dbText("prescientmoon: programming, puzzle design, dialogue, icon / map art;")
 	dbNext()
-	dbText("moonberry: character art, story & lore, talking me out of some silly ideas;")
+	dbText("Moonberry: character art, story & lore, talking me out of some silly ideas;")
 	dbNext()
-	dbText("???: music;")
+	dbText("Apple girlington: music;")
 	dbNext()
 	dbText("frogbox: play testing!")
 	dbNext()
@@ -466,7 +508,7 @@ function dialogueDraw()
 		local sp = 20
 
 		local bop = 0
-		if genericTimer ~= nil and genericTimerBop then
+		if not nobop[character] and genericTimer ~= nil and genericTimerBop then
 			local diff = tick.frame - genericTimer
 			local t = clamp(0, 1, remap(diff, 0, genericTimerAmount / 2, 0, 1))
 			local t2 = 1 - (2 * t - 1)^2
