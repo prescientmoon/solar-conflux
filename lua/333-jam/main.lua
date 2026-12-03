@@ -5,6 +5,7 @@ require "scripts.hex"
 require "scripts.map"
 require "scripts.transition"
 require "scripts.dialogue"
+require "scripts.game"
 
 gameWidth, gameHeight = 240, 180
 
@@ -32,7 +33,7 @@ function love.load()
 	initAll()
 
 	mainFontSize = 19
-	mainFont = love.graphics.newFont("fonts/VeniceClassic.ttf", mainFontSize, "normal", 1)
+	mainFont = love.graphics.newFont("fonts/VeniceClassic.ttf", mainFontSize, "mono", 2)
 	mainFont:setFilter("nearest", "nearest")
 end
 
@@ -57,6 +58,7 @@ end
 
 -- Resets progress !!!
 function initAll()
+	gameInit()
 	mapInit()
 	dialogueInit()
 end

@@ -53,7 +53,12 @@ local function dbText(line)
 	table.insert(builderTarget, { type="linebreak" })
 end
 
+local function dbClear()
+	table.insert(builderTarget, { type="clear" })
+end
+
 local function dbNext()
+	table.insert(builderTarget, { type="hold" })
 	table.insert(builderTarget, { type="clear" })
 end
 
@@ -189,7 +194,7 @@ local function gameStartDialogue()
 end
 -- }}}
 -- {{{ Two roomrs
-local function twoRoomDialogue(i)
+function twoRoomDialogue(i)
 	builderTarget = {}
 	dbCharacter("devil")
 	dbPose("normal")
@@ -266,7 +271,7 @@ local function drawWord(fullword, word)
 		return
 	end
 
-	local w = mainFont:getWidth(fullword)
+	local w = math.ceil(mainFont:getWidth(fullword))
 	if wx + w >= 233 then
 		wx = iwx
 		wy = wy + mainFontSize - 5
@@ -376,6 +381,29 @@ local function computeTextHeight()
 	return wy - iwy
 end
 
+local function shouldWeActuallyWaitThough()
+	if currentWord and currentWordChars < #currentWord then
+		return true
+	end
+
+	for _, head in ipairs(builderTarget) do
+		if head.type == "clear" then
+			break
+		elseif head.type == "map" then
+			break
+		elseif head.type == "word" then
+			return true
+		end
+	end
+
+	return false
+end
+
+local function clearText()
+	currentWords = {}
+	wh = nil
+end
+
 function dialogueUpdate()
 	if transitioning() or scene ~= "dialogue" then return end
 	local skipMode = false
@@ -383,7 +411,7 @@ function dialogueUpdate()
 		if genericTimer then
 			local diff = tick.frame - genericTimer
 			if not skipMode and diff < genericTimerAmount then
-				if shouldSkip() then
+				if shouldSkip() or not shouldWeActuallyWaitThough() then
 					skipMode = true
 				else
 					return
@@ -425,15 +453,15 @@ function dialogueUpdate()
 			genericTimerAmount = 20
 			genericTimerBop = false
 		elseif head.type == "clear" then
+			clearText()
+		elseif head.type == "hold" then
 			if not shouldSkip() then return end
-			currentWords = {}
-			wh = nil
 		elseif head.type == "word" then
 			currentWord = head.data
 			currentWordChars = 0
 			sayChar(skipMode)
 		elseif head.type == "map" then
-			mapEnter()
+			mapEnter(clearText)
 			return
 		end
 

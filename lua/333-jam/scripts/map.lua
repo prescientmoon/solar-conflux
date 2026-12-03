@@ -83,6 +83,19 @@ end
 function mapSetState(x, y, state)
 	mapState[y + 1][x + 1] = state
 end
+function mapCountState(ttile, tstate)
+	local count = 0
+	for y=0, #map-1 do
+		for x=0, #map[y+1]-1 do
+			local tile, state = mapGet(x, y)
+			if ttile and ttile ~= tile then goto continue end
+			if tstate and tstate ~= state then goto continue end
+			count = count + 1
+			::continue::
+		end
+	end
+	return count
+end
 
 local function pixelToMapCoordsAxial(px, py)
 	local size = 24 / math.sqrt(3)
@@ -102,9 +115,10 @@ local lockedControls
 local afx, afy, astart, aanglestart, aanglesign
 local aduration = 95
 
-function mapEnter()
+function mapEnter(cb)
 	transStart(2, 3, "in", function()
 		scene = "map"
+		if cb then cb() end
 	end, function()
 		lockedControls = false
 	end)
@@ -162,9 +176,13 @@ function mapUpdate()
 	end
 
 	if astart and tick.frame - astart >= aduration then
+		local tile, _ = mapGet(afx, afy)
 		mapSetState(afx, afy, "known")
 		transStart(afx, afy, "out", function()
 			scene = "dialogue"
+			if tile == "2" then
+				twoRoomDialogue(mapCountState("2", "known") - 1)
+			end
 		end, nil)
 		astart, afx, afy = nil, nil, nil
 	end
