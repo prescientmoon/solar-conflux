@@ -78,3 +78,33 @@ end
 function noink()
 	love.graphics.setColor(1, 1, 1, 1)
 end
+
+function awfulCurve(traw)
+	local texp
+	if traw >= 0.9 then
+		texp = remap(
+			1 - math.pow(1 - remap(traw, 0.9, 1, 0, 1), 2),
+			0, 1,
+			0.9, 1
+		)
+	elseif traw >= 0.7 and traw < 0.9 then
+		texp = remap(
+			1 - math.pow(1 - remap(traw, 0.7, 0.9, 0, 1), 2),
+			0, 1,
+			0.93, 0.9
+		)
+	elseif traw >= 0.3 and traw < 0.7 then
+		texp = remap(
+			1 - math.pow(1 - remap(traw, 0.3, 0.7, 0, 1), 2),
+			0, 1,
+			0.9, 0.93
+		)
+	else
+		texp = remap(
+			math.pow(remap(traw, 0, 0.3, 0, 1), 4),
+			0, 1,
+			0, 0.9
+		)
+	end
+	return texp
+end

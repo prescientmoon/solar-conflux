@@ -3,6 +3,7 @@ tick = require "libs.tick" -- framerate lock library
 require "scripts.helpers"
 require "scripts.hex"
 require "scripts.map"
+require "scripts.transition"
 require "scripts.dialogue"
 
 gameWidth, gameHeight = 240, 180
@@ -51,6 +52,7 @@ end
 function draw()
 	mapDraw()
 	dialogueDraw()
+	transDraw()
 end
 
 -- Resets progress !!!
@@ -60,6 +62,7 @@ function initAll()
 end
 
 function love.update(dt)
+	transUpdate()
 	mapUpdate()
 	dialogueUpdate()
 end
@@ -75,7 +78,9 @@ local unconsumed = {}
 
 function love.mousepressed(x, y, button, istouch, presses)
 	if button == 1 then
-		unconsumed.lmp = tick.frame
+		unconsumed.lmb = tick.frame
+	elseif button == 2 then
+		unconsumed.rmb = tick.frame
 	end
 end
 
@@ -93,8 +98,4 @@ function consumeEvent(tag)
 	end
 
 	return false
-end
-
-function lmbPressed()
-	return consumeEvent("lmb")
 end
