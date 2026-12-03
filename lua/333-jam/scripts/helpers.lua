@@ -72,7 +72,7 @@ local theme = {
 }
 
 function ink(ix, raw)
-	fromHex(theme[ix + 1], raw)
+	return fromHex(theme[ix + 1], raw)
 end
 
 function noink()

@@ -77,13 +77,28 @@ local function pixelToMapCoordsAxial(px, py)
 end
 
 local fx, fy
-function mapUpdate()
+
+local function mapUpdateFocus()
 	local mx, my = mousePos()
 	local ofx, ofy = fx, fy
 	fx, fy = pixelToMapCoordsAxial(mx, my)
+	if fy < 0 or fy >= #map or fx < 0 or fx >= #map[fy + 1] then
+		fx, fy = nil, nil
+	else
+		local tile, state = mapGet(fx, fy)
+		if tile == "." then
+			fx, fy = nil, nil
+		end
+	end
+
 	if fx ~= ofx or fy ~= ofy then
 		focusSfx:clone():play()
 	end
+end
+
+function mapUpdate()
+	if scene ~= "map" then return end
+	mapUpdateFocus()
 end
 
 local function mapHexToPixel(x, y)
@@ -100,14 +115,13 @@ end
 
 local function mapDrawFocus()
 	if fx == nil and fy == nil then return end
-	if fy < 0 or fy >= #map or fx < 0 or fx >= #map[fy + 1] then return end
-	local tile, state = mapGet(fx, fy)
-	if tile == "." then return end
 	local sx, sy = mapHexToPixel(fx, fy)
 	love.graphics.draw(mapCellSprites.selected, sx, sy)
 end
 
 function mapDraw()
+	if scene ~= "map" then return end
+
 	noink()
 	love.graphics.draw(mapBackgroundSprite)
 	for y=0, #map-1 do

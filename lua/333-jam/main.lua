@@ -3,6 +3,7 @@ tick = require "libs.tick" -- framerate lock library
 require "scripts.helpers"
 require "scripts.hex"
 require "scripts.map"
+require "scripts.dialogue"
 
 gameWidth, gameHeight = 240, 180
 
@@ -28,30 +29,39 @@ function love.load()
 	tick.rate = 0.0166667
 	love.resize()
 	initAll()
+
+	mainFontSize = 19
+	mainFont = love.graphics.newFont("fonts/VeniceClassic.ttf", mainFontSize, "normal", 1)
+	mainFont:setFilter("nearest", "nearest")
 end
 
 function love.draw()
+	love.graphics.setFont(mainFont)
 	love.graphics.setBlendMode("alpha", "alphamultiply")
 	love.graphics.clear(ink(0, true))
 	love.graphics.setCanvas{gameCanvas, stencil=true}
+	love.graphics.clear(ink(0, true))
 	draw()
 	love.graphics.setCanvas()
 	love.graphics.setBlendMode("alpha", "premultiplied")
+	noink()
 	love.graphics.draw(gameCanvas, paddingX, paddingY, 0, scale, scale)
 end
 
 function draw()
 	mapDraw()
+	dialogueDraw()
 end
 
--- Resets progress
+-- Resets progress !!!
 function initAll()
 	mapInit()
-	print(mapGet(0, 0))
+	dialogueInit()
 end
 
 function love.update(dt)
 	mapUpdate()
+	dialogueUpdate()
 end
 
 function mousePos()
@@ -59,4 +69,32 @@ function mousePos()
 	local x = (ax - paddingX) / scale
 	local y = (ay - paddingY) / scale
 	return x, y
+end
+
+local unconsumed = {}
+
+function love.mousepressed(x, y, button, istouch, presses)
+	if button == 1 then
+		unconsumed.lmp = tick.frame
+	end
+end
+
+function love.keypressed(key, scancode, isrepeat)
+	if isrepeat then return end
+	if key == "z" or key == "space" then
+		unconsumed.space = tick.frame
+	end
+end
+
+function consumeEvent(tag)
+	if unconsumed[tag] and tick.frame - unconsumed[tag] < 2 then
+		unconsumed[tag] = nil
+		return true
+	end
+
+	return false
+end
+
+function lmbPressed()
+	return consumeEvent("lmb")
 end
