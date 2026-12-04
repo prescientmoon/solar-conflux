@@ -3,6 +3,7 @@ tick = require "libs.tick" -- framerate lock library
 require "scripts.helpers"
 require "scripts.hex"
 require "scripts.map"
+require "scripts.puzzle"
 require "scripts.transition"
 require "scripts.dialogue"
 require "scripts.game"
@@ -22,6 +23,9 @@ function love.resize(_w, _h)
 	paddingY = math.floor((windowHeight - scale * gameHeight) / 2)
 end
 
+music = {}
+musicIx = 0
+
 function love.load()
 	love.graphics.setDefaultFilter('nearest', 'nearest')
 	love.window.setTitle(':3')
@@ -35,6 +39,10 @@ function love.load()
 	mainFontSize = 19
 	mainFont = love.graphics.newFont("fonts/VeniceClassic.ttf", mainFontSize, "mono", 2)
 	mainFont:setFilter("nearest", "nearest")
+
+	table.insert(music, love.audio.newSource("music/music1.mp3", "stream"))
+	table.insert(music, love.audio.newSource("music/music2.mp3", "stream"))
+	table.insert(music, love.audio.newSource("music/music3.mp3", "stream"))
 end
 
 function love.draw()
@@ -52,6 +60,7 @@ end
 
 function draw()
 	mapDraw()
+	puzzleDraw()
 	dialogueDraw()
 	transDraw()
 end
@@ -61,13 +70,23 @@ function initAll()
 	background = 0
 	gameInit()
 	mapInit()
+	puzzleInit()
 	dialogueInit()
 end
 
 function love.update(dt)
 	transUpdate()
 	mapUpdate()
+	puzzleUpdate()
 	dialogueUpdate()
+
+	local playing = music[1]:isPlaying()
+			or music[2]:isPlaying()
+			or music[3]:isPlaying()
+	if not playing then
+		music[1 + (musicIx % #music)]:play()
+		musicIx = musicIx + 1
+	end
 end
 
 function mousePos()

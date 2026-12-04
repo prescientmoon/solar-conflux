@@ -20,8 +20,9 @@ local charSprites = {
 	devil_stare = love.graphics.newImage("sprites/devil_stare.png"),
 	devil = love.graphics.newImage("sprites/devil_blank.png"),
 	son1 = love.graphics.newImage("sprites/son1.png"),
-	son2 = love.graphics.newImage("sprites/son1.png"),
-	son3 = love.graphics.newImage("sprites/son1.png"),
+	son2 = love.graphics.newImage("sprites/son2.png"),
+	son3 = love.graphics.newImage("sprites/son3.png"),
+	universe = love.graphics.newImage("sprites/moon.png"),
 }
 
 local charPitchMults = {
@@ -220,6 +221,31 @@ local function gameStartDialogue()
 	-- player go :3
 end
 -- }}}
+-- {{{ Death
+function deathDialogue()
+	builderTarget = {}
+	dbCharacter("devil")
+	dbText("You had one job, and you fucked it up...")
+	dbText("...")
+	dbNext()
+	dbPose("scary")
+	dbText("DIE!!!!!!!!!")
+	dbNext()
+
+	dbCharacter("universe")
+	dbText("Hi there ^^")
+	dbText("The perma death thingy is pretty bullshit, isn't it?")
+	dbNext()
+	dbText("On one hand, losing progress feels bad...")
+	dbNext()
+	dbText("On the other, any other way of making a meta puzzle around minesweeper mechanics would be prone to brute forcing.")
+	dbNext()
+	dbText("I had much grander plans for this ending, but I run out of time. Oops D:")
+	dbNext()
+	dbText("Bye ^^")
+	dbCallback(function() love.event.quit(0) end)
+end
+-- }}}
 -- {{{ Two rooms
 function twoRoomDialogue(i)
 	builderTarget = {}
@@ -348,6 +374,18 @@ function twoRoomDialogue(i)
 		dbMap()
 	elseif i == 8 then
 		dbPose("stare")
+		dbText("We're out of time")
+		dbNext()
+		dbText("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA")
+		dbMap()
+	end
+end
+
+function preCreditsDialogue()
+	builderTarget = {}
+	dbCharacter("devil")
+	dbPose("normal")
+		dbPose("stare")
 		dbText("I guess this is it, huh?")
 		dbText("You did well!")
 		dbNext()
@@ -361,20 +399,18 @@ function twoRoomDialogue(i)
 		dbPose("smug")
 		dbText("Don't ask me how I know :3")
 		dbHold()
-		-- TODO: move this to the map
 		dbCallback(function()
 			transStart(2, 3, "in", function()
 				clearText()
 				credits()
 			end, nil, { 1, 0, 2, 0, 1, 2, 0, 2, 1, 2, 0, 1, 2, 0, 1, 0 }, 5)
 		end)
-	end
 end
 -- }}}
 -- {{{ One room
 function oneRoomDialogue(i)
 	builderTarget = {}
-	background = 2
+	background = 0
 	if i == 0 then
 		dbCharacter("son1")
 		dbText("In front of you lies your first born son!!!")
@@ -391,7 +427,8 @@ function oneRoomDialogue(i)
 		dbCharacter("son3")
 		dbText("Third time's the charm, they say...")
 		dbNext()
-		dbText("Is the devil tricking you? Is freeing your children's souls even a possibility?")
+		dbText("Is the devil tricking you?") 
+		dbText("Is freeing your children's souls even a possibility?")
 		dbNext()
 		dbText("It seems like every time you encounter one, the walls around you shift until you suddenly find yourself in...")
 	end
@@ -425,6 +462,7 @@ function credits(i)
 	dbNext()
 	dbText("you: playing <3")
 	dbNext()
+	dbCallback(function() love.event.quit(0) end)
 	-- TODO
 end
 -- }}}
@@ -433,7 +471,7 @@ local dialogueBoxSprite = love.graphics.newImage("sprites/dialogue-box-light.png
 
 function dialogueInit()
 	gameStartDialogue()
-	scene = "map"
+	scene = "dialogue"
 end
 
 local character

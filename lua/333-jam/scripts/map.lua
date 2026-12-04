@@ -14,11 +14,11 @@ mapCellSprites = {
 
 mapCellSprites.selected:setFilter("nearest", "nearest")
 
-local focusSfx = love.audio.newSource("sfx/whisper_6a.wav", "static")
+focusSfx = love.audio.newSource("sfx/whisper_6a.wav", "static")
 focusSfx:setVolume(0.1)
 
-local badClickSfx = love.audio.newSource("sfx/Collide 4.wav", "static")
-local flipSfx = {}
+badClickSfx = love.audio.newSource("sfx/Collide 4.wav", "static")
+flipSfx = {}
 for i = 1, 4 do
 	local sfx = love.audio.newSource("sfx/Flip " .. i .. ".wav", "static")
 	sfx:setVolume(0.5)
@@ -140,7 +140,7 @@ function mapUpdate()
 			end
 		end
 
-		if fx ~= ofx or fy ~= ofy then
+		if (fx ~= ofx or fy ~= ofy) and fx ~= nil and fy ~= nil then
 			focusSfx:clone():play()
 		end
 	end
@@ -184,9 +184,22 @@ function mapUpdate()
 				twoRoomDialogue(mapCountState("2", "known") - 1)
 			elseif tile == "1" then
 				oneRoomDialogue(mapCountState("1", "known") - 1)
+			elseif tile == "b" then
+				deathDialogue()
+			elseif tile == "3" then
+				scene = "puzzle"
+				loadPuzzle(mapCountState("3", "known") - 1)
 			end
 		end, nil)
 		astart, afx, afy = nil, nil, nil
+	end
+
+	if not lockedControls and (false or mapCountState(nil, "unknown") == 0 and mapCountState("b", "flagged") == 13) then
+		lockedControls = true
+		transStart(2, 3, "out", function()
+			preCreditsDialogue()
+			scene = "dialogue"
+		end, nil)
 	end
 end
 
