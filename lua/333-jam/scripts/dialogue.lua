@@ -495,24 +495,43 @@ local genericTimerBop
 
 local wx, wy
 local iwx = 10
-local iwy = 98
 local wh
+
+local function iwy()
+	if mainFontIndex % #mainFonts == 0 then
+		return 98
+	elseif mainFontIndex % #mainFonts == 1 then
+		return 103
+	elseif mainFontIndex % #mainFonts == 2 then
+		return 103
+	end
+end
+
+local function lineSpacing()
+	if mainFontIndex % #mainFonts == 0 then
+		return 14
+	elseif mainFontIndex % #mainFonts == 1 then
+		return 12
+	elseif mainFontIndex % #mainFonts == 2 then
+		return 15
+	end
+end
 
 local function drawWord(fullword, word)
 	local dy = 0
 	if fullword == "\n" then
 		wx = iwx
-		wy = wy + mainFontSize + 2
+		wy = wy + lineSpacing() + 7
 		return
 	elseif fullword == "~" then
 		wx = wx - 5
 		dy = 8
 	end
 
-	local w = math.ceil(mainFont:getWidth(fullword))
+	local w = math.ceil(getFont():getWidth(fullword))
 	if wx + w >= 233 then
 		wx = iwx
-		wy = wy + mainFontSize - 5
+		wy = wy + lineSpacing()
 	end
 	if word then
 		love.graphics.print(word, wx, wy + dy)
@@ -530,7 +549,7 @@ function dialogueDraw()
 	)
 
 	ink(0)
-	wx, wy = iwx, iwy + (75 - (wh or 0)) / 2
+	wx, wy = iwx, iwy() + (75 - (wh or 0)) / 2
 	for _, word in ipairs(currentWords) do
 		drawWord(word, word)
 	end
@@ -603,7 +622,7 @@ local function shouldSkip()
 end
 
 local function computeTextHeight()
-	wx, wy = iwx, iwy
+	wx, wy = iwx, iwy()
 	for _, head in ipairs(builderTarget) do
 		if head.type == "clear" then
 			break
@@ -614,7 +633,7 @@ local function computeTextHeight()
 		end
 	end
 
-	return wy - iwy
+	return wy - iwy()
 end
 
 local function shouldWeActuallyWaitThough()

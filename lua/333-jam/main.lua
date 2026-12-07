@@ -35,9 +35,17 @@ function love.load()
 	love.resize()
 	initAll()
 
+	mainFontIndex = 0
 	mainFontSize = 19
-	mainFont = love.graphics.newFont("fonts/VeniceClassic.ttf", mainFontSize, "mono", 2)
-	mainFont:setFilter("nearest", "nearest")
+	mainFonts = {
+		love.graphics.newFont("fonts/VeniceClassic.ttf", 19, "mono", 2),
+		love.graphics.newFont("fonts/rainyhearts.ttf", 16, "mono", 2),
+		love.graphics.newFont("fonts/pixel-arial-14.otf", 13, "mono", 2),
+	}
+
+	for _, font in ipairs(mainFonts) do
+		font:setFilter("nearest", "nearest")
+	end
 
 	songs = {
 		"Taberna Tritones (v3).mp3",
@@ -50,8 +58,12 @@ function love.load()
 	end
 end
 
+function getFont()
+	return mainFonts[1 + mainFontIndex % #mainFonts]
+end
+
 function love.draw()
-	love.graphics.setFont(mainFont)
+	love.graphics.setFont(getFont())
 	love.graphics.setBlendMode("alpha", "alphamultiply")
 	love.graphics.clear(ink(background, true))
 	love.graphics.setCanvas{gameCanvas, stencil=true}
@@ -91,6 +103,10 @@ function love.update(dt)
 		music[1 + (musicIx % #music)]:play()
 		musicIx = musicIx + 1
 	end
+
+	if consumeEvent("f") then
+		mainFontIndex = mainFontIndex + 1
+	end
 end
 
 function mousePos()
@@ -114,6 +130,8 @@ function love.keypressed(key, scancode, isrepeat)
 	if isrepeat then return end
 	if key == "z" or key == "space" then
 		unconsumed.space = tick.frame
+	elseif key == "f" then
+		unconsumed.f = tick.frame
 	end
 end
 
