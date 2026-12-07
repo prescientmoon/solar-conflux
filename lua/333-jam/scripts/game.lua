@@ -1,2 +1,0 @@
-function gameInit()
-end

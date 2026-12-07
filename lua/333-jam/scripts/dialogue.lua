@@ -541,26 +541,24 @@ function dialogueDraw()
 	if character then
 		local sprite = charSprites[posedCharacter()]
 		if not sprite then sprite = charSprites[character] end
-		if not sprite then goto character_end end
+		if sprite then
+			local sp = 20
 
-		local sp = 20
+			local bop = 0
+			if not nobop[character] and genericTimer ~= nil and genericTimerBop then
+				local diff = tick.frame - genericTimer
+				local t = clamp(0, 1, remap(diff, 0, genericTimerAmount / 2, 0, 1))
+				local t2 = 1 - (2 * t - 1)^2
+				local max = remap(genericTimerAmount, 3, 20, 2, 10)
+				bop = round(remap(t2, 0, 1, 0, max))
+			end
 
-		local bop = 0
-		if not nobop[character] and genericTimer ~= nil and genericTimerBop then
-			local diff = tick.frame - genericTimer
-			local t = clamp(0, 1, remap(diff, 0, genericTimerAmount / 2, 0, 1))
-			local t2 = 1 - (2 * t - 1)^2
-			local max = remap(genericTimerAmount, 3, 20, 2, 10)
-			bop = round(remap(t2, 0, 1, 0, max))
+			noink()
+			love.graphics.draw(
+				sprite, sp,
+				gameHeight - dialogueBoxSprite:getHeight() - sprite:getHeight() - sp/2 - bop
+			)
 		end
-
-		noink()
-		love.graphics.draw(
-			sprite, sp,
-			gameHeight - dialogueBoxSprite:getHeight() - sprite:getHeight() - sp/2 - bop
-		)
-
-		::character_end::
 	end
 
 	if diagram then
@@ -669,49 +667,46 @@ function dialogueUpdate()
 			else
 				sayChar(skipMode)
 			end
-			goto continue
-		end
-
-		if not builderTarget or not #builderTarget then return end
-		local head = builderTarget[1]
-
-		if wh == nil then
-			wh = computeTextHeight()
-		end
-
-		if head.type == "character" then
-			character = head.data
-		elseif head.type == "pose" then
-			pose = head.data
-		elseif head.type == "diagram" then
-			diagram = head.data
-		elseif head.type == "linebreak" then
-			table.insert(currentWords, "\n")
-			genericTimer = tick.frame
-			genericTimerAmount = 20
-			genericTimerBop = false
-		elseif head.type == "clear" then
-			clearText()
-		elseif head.type == "hold" then
-			if not shouldSkip() then return end
-		elseif head.type == "word" then
-			currentWord = head.data
-			currentWordChars = 0
-			sayChar(skipMode)
-		elseif head.type == "callback" then
-			head.data()
-			character = nil
-			pose = nil
-			return
-		end
-
-		if #builderTarget == 1 then
-			builderTarget = nil
 		else
-			table.remove(builderTarget, 1)
-		end
+			if not builderTarget or not #builderTarget then return end
+			local head = builderTarget[1]
 
-		::continue::
+			if wh == nil then
+				wh = computeTextHeight()
+			end
+
+			if head.type == "character" then
+				character = head.data
+			elseif head.type == "pose" then
+				pose = head.data
+			elseif head.type == "diagram" then
+				diagram = head.data
+			elseif head.type == "linebreak" then
+				table.insert(currentWords, "\n")
+				genericTimer = tick.frame
+				genericTimerAmount = 20
+				genericTimerBop = false
+			elseif head.type == "clear" then
+				clearText()
+			elseif head.type == "hold" then
+				if not shouldSkip() then return end
+			elseif head.type == "word" then
+				currentWord = head.data
+				currentWordChars = 0
+				sayChar(skipMode)
+			elseif head.type == "callback" then
+				head.data()
+				character = nil
+				pose = nil
+				return
+			end
+
+			if #builderTarget == 1 then
+				builderTarget = nil
+			else
+				table.remove(builderTarget, 1)
+			end
+		end
 	end
 end
 -- }}}

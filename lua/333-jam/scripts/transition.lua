@@ -1,6 +1,6 @@
 local transSfx = love.audio.newSource("sfx/Misc_MonsterGrowl.wav", "static")
 transSfx:setPitch(2.5)
-transSfx:setVolume(0.8)
+transSfx:setVolume(1.1)
 
 -- Transitions from/to the map
 local tfx, tfy, tstart, tkind, tmidcallback, tendcallback, tduration, tcolors

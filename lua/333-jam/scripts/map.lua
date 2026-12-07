@@ -88,10 +88,11 @@ function mapCountState(ttile, tstate)
 	for y=0, #map-1 do
 		for x=0, #map[y+1]-1 do
 			local tile, state = mapGet(x, y)
-			if ttile and ttile ~= tile then goto continue end
-			if tstate and tstate ~= state then goto continue end
-			count = count + 1
-			::continue::
+			if ttile and ttile ~= tile then
+			elseif tstate and tstate ~= state then
+			else
+				count = count + 1
+			end
 		end
 	end
 	return count

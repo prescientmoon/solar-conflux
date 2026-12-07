@@ -133,11 +133,11 @@ function puzzleNCoords(x, y)
 	local res = {}
 	for dx=-1, 1 do
 		for dy=-1, 1 do
-			if dx == dy and dx == 0 then goto continue end
-			if puzzleValidCoords(x + dx, y + dy) then
-				table.insert(res, { x + dx, y + dy })
+			if dx ~= dy or dx ~= 0 then
+				if puzzleValidCoords(x + dx, y + dy) then
+					table.insert(res, { x + dx, y + dy })
+				end
 			end
-			::continue::
 		end
 	end
 	return res
@@ -147,9 +147,9 @@ function puzzleNeighbours(x, y)
 	local res = {}
 	for _, p in ipairs(puzzleNCoords(x, y)) do
 		local tile, state = puzzleGet(p[1], p[2])
-		if state == "invisible" then goto continue end
-		table.insert(res, { tile, state })
-		::continue::
+		if state ~= "invisible" then
+			table.insert(res, { tile, state })
+		end
 	end
 	return res
 end
@@ -281,36 +281,35 @@ function puzzleDraw()
 			local tile, state = puzzleGet(x, y)
 			local px, py = puzzleQuadToPx(x, y)
 
-			if state == "invisible" then goto continue end
+			if state ~= "invisible" then
+				love.graphics.draw(quadCellSprites.boundary, px, py)
 
-			love.graphics.draw(quadCellSprites.boundary, px, py)
-
-			local sprite
-			if state == "flagged" or tile == "b" then
-				sprite = quadCellSprites.flag
-			elseif state == "three" or tile == "3" then
-				sprite = quadCellSprites["3"]
-			elseif tile == "F" then
-				sprite = quadCellSprites.full
+				local sprite
+				if state == "flagged" or tile == "b" then
+					sprite = quadCellSprites.flag
+				elseif state == "three" or tile == "3" then
+					sprite = quadCellSprites["3"]
+				elseif tile == "F" then
+					sprite = quadCellSprites.full
+				end
+				if sprite then
+					love.graphics.draw(sprite, px, py)
+				end
+				if state == "fixed" then
+					love.graphics.draw(quadCellSprites.locked, px, py)
+				end
 			end
-			if sprite then
-				love.graphics.draw(sprite, px, py)
-			end
-			if state == "fixed" then
-				love.graphics.draw(quadCellSprites.locked, px, py)
-			end
-			::continue::
 		end
 	end
 	for y=0, h-1 do
 		for x=0, w-1 do
 			local tile, state = puzzleGet(x, y)
 			local px, py = puzzleQuadToPx(x, y)
-			if state == "invisible" or state == "empty" then goto continue end
-			if not puzzleValidAt(x, y) then
-				love.graphics.draw(quadCellSprites.wrong, px, py)
+			if state ~= "invisible" and state ~= "empty" then
+				if not puzzleValidAt(x, y) then
+					love.graphics.draw(quadCellSprites.wrong, px, py)
+				end
 			end
-			::continue::
 		end
 	end
 

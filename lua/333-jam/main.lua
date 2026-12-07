@@ -6,7 +6,6 @@ require "scripts.map"
 require "scripts.puzzle"
 require "scripts.transition"
 require "scripts.dialogue"
-require "scripts.game"
 
 gameWidth, gameHeight = 240, 180
 
@@ -40,9 +39,15 @@ function love.load()
 	mainFont = love.graphics.newFont("fonts/VeniceClassic.ttf", mainFontSize, "mono", 2)
 	mainFont:setFilter("nearest", "nearest")
 
-	table.insert(music, love.audio.newSource("music/music1.mp3", "stream"))
-	table.insert(music, love.audio.newSource("music/music2.mp3", "stream"))
-	table.insert(music, love.audio.newSource("music/music3.mp3", "stream"))
+	songs = {
+		"Taberna Tritones (v3).mp3",
+		"Βεκος.mp3",
+		"Σωράτης δακρύει 1.mp3"
+	}
+
+	for _, song in ipairs(songs) do
+		table.insert(music, love.audio.newSource("music/" .. song, "stream"))
+	end
 end
 
 function love.draw()
@@ -68,7 +73,6 @@ end
 -- Resets progress !!!
 function initAll()
 	background = 0
-	gameInit()
 	mapInit()
 	puzzleInit()
 	dialogueInit()
