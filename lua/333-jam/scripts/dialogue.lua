@@ -353,7 +353,7 @@ function twoRoomDialogue(i)
 		dbText("You might've caught onto this by now, but my cat is indeed one and the same with these caves.")
 		dbNext()
 		dbPose("huh")
-		dbText("Don't ask me how that works...")
+		dbText("Don't ask how that works...")
 		dbHold()
 		dbMap()
 	elseif i == 7 then
