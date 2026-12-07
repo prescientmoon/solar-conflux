@@ -504,6 +504,8 @@ local function iwy()
 		return 103
 	elseif mainFontIndex % #mainFonts == 2 then
 		return 103
+	elseif mainFontIndex % #mainFonts == 3 then
+		return 103
 	end
 end
 
@@ -514,6 +516,8 @@ local function lineSpacing()
 		return 12
 	elseif mainFontIndex % #mainFonts == 2 then
 		return 15
+	elseif mainFontIndex % #mainFonts == 3 then
+		return 11
 	end
 end
 

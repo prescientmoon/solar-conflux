@@ -41,6 +41,7 @@ function love.load()
 		love.graphics.newFont("fonts/VeniceClassic.ttf", 19, "mono", 2),
 		love.graphics.newFont("fonts/rainyhearts.ttf", 16, "mono", 2),
 		love.graphics.newFont("fonts/pixel-arial-14.otf", 13, "mono", 2),
+		love.graphics.newFont("fonts/ari-w9500-bold.ttf", 11, "mono", 2),
 	}
 
 	for _, font in ipairs(mainFonts) do
