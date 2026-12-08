@@ -6,12 +6,11 @@ for i, line in enumerate(sys.stdin):
 	if i == 0:
 		seed = rest
 	elif i == 1:
-		start = int(rest)
+		start = int(rest) - 1 # 0-based indexing
 	elif i == 2:
 		length = int(rest)
 
-# start +=  -1
-start += 100000000000000 - 1
+start += 100000000000000
 
 # b(0) = len(seed)
 # b(k + 1) = b(k) + k + 1
@@ -21,7 +20,6 @@ start += 100000000000000 - 1
 #   otherwise, a(k - 1, 2(k - 2) - (i - b(k - 1)))
 
 bounds = [len(seed)]
-
 while start + length > bounds[-1]:
 	bounds.append(bounds[-1] + len(bounds))
 
@@ -40,7 +38,4 @@ def seq(i):
 			return seed[i]
 	raise Exception(f"WHAAAAT, {i} > {bounds[-1]}")
 
-res = ""
-for i in range(start, start+length):
-	res = res + seq(i)
-print(res)
+print("".join([ str(seq(i)) for i in range(start, start+length) ]))
