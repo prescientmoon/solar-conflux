@@ -21,7 +21,7 @@ local puzzles = {
 	{
 		"____",
 		"_33_",
-		".33_",
+		"F33_",
 		"____",
 	},
 	{
@@ -48,9 +48,9 @@ local puzzles = {
 	},
 	{
 		".._._._",
-		"._._.3_",
-		"_.3._..",
-		"._._._.",
+		"._F_F3_",
+		"_F3F_..",
+		"._F_F_.",
 		"_._._.."
 	},
 	{
@@ -83,12 +83,67 @@ local puzzles = {
 		"F3__F",
 		"._FF_",
 	},
+	{
+		"F__3_F",
+		"___FF_",
+		"3FFFFF",
+		"FFFFFb",
+		"_FF3__",
+		"F__3_F",
+		wrapx = true
+	},
 }
 
 local puzzle
 local lockedControls
 local puzzleState
 local fx, fy
+
+function encodePuzzle(p)
+	local res = ""
+	res = res .. #p .. ";"
+	for _, line in ipairs(p) do
+		for _, c in ipairs(line) do
+			res = res .. c
+		end
+	end
+
+	if p.wrapx then
+		res = res .. ";wx"
+	end
+	if p.wrapy then
+		res = res .. ";wy"
+	end
+
+	local compressed = love.data.compress("string", "deflate", res, 9)
+	local compressed64 = love.data.encode("string", "base64", compressed)
+	return compressed64
+end
+
+function decodePuzzle(raw)
+	local unbased = love.data.decode("string", "base64", raw)
+	local uncompressed = love.data.decompress("string", "deflate", unbased)
+	local i = 0
+	local h, data
+	for str, _ in string.gmatch(uncompressed, "([^;]+)") do
+		if i == 0 then
+			h = tonumber(str)
+		elseif i == 1 then
+			local w = #str / h
+			data = {}
+			for y=0,h-1 do
+				local row = {}
+				for x=0,w-1 do
+					local ix = 1 + w * y + x
+					table.insert(row, str:sub(ix, ix))
+				end
+				table.insert(data, row)
+			end
+		end
+		i = i + 1
+	end
+	return data
+end
 
 function loadPuzzle(i)
 	lockedControls = false
@@ -117,16 +172,28 @@ function loadPuzzle(i)
 		end
 		table.insert(puzzleState, row)
 	end
+	if puzzles[i+1].wrapx then
+		puzzle.wrapx = true
+	end
+	if puzzles[i+1].wrapy then
+		puzzle.wrapy = true
+	end
 end
 
 function puzzleInit()
 	lockedControls = false
-	loadPuzzle(9)
+	loadPuzzle(0)
 end
 
 function puzzleValidCoords(x, y)
 	local w, h = puzzleSize()
-	return y >= 0 and y < h and x >= 0 and x < w
+	return (puzzle.wrapy or y >= 0 and y < h) and (puzzle.wrapx or x >= 0 and x < w)
+end
+
+function puzzleNormCoords(x, y)
+	if not puzzleValidCoords(x, y) then return nil, nil end
+	local w, h = puzzleSize()
+	return (x + w) % w, (y + h) % h
 end
 
 function puzzleNCoords(x, y)
@@ -134,8 +201,9 @@ function puzzleNCoords(x, y)
 	for dx=-1, 1 do
 		for dy=-1, 1 do
 			if dx ~= dy or dx ~= 0 then
-				if puzzleValidCoords(x + dx, y + dy) then
-					table.insert(res, { x + dx, y + dy })
+				local vx, vy = puzzleNormCoords(x + dx, y + dy)
+				if vx ~= nil and vy ~= nil then
+					table.insert(res, { vx, vy })
 				end
 			end
 		end
@@ -248,18 +316,21 @@ end
 
 function puzzleCorner()
 	local w, h = puzzleSizePx()
-	local px = round((gameWidth - w) / 2)
-	local py = round((gameHeight - h) / 2)
+	local px = math.floor((gameWidth - w) / 2)
+	local py = math.floor((gameHeight - h) / 2)
 	return px, py
 end
 
 function puzzleGet(x, y)
+	local w, h = puzzleSize()
+	x, y = puzzleNormCoords(x, y)
 	local tile = puzzle[y+1][x+1]
 	local state = puzzleState[y+1][x+1]
 	return tile, state
 end
 
 function puzzleSetState(x, y, state)
+	x, y = puzzleNormCoords(x, y)
 	puzzleState[y+1][x+1] = state
 end
 
@@ -276,8 +347,21 @@ function puzzleDraw()
 	noink()
 	local cx, cy = puzzleCorner()
 	local w, h = puzzleSize()
-	for y=0, h-1 do
-		for x=0, w-1 do
+	local minX, maxX = 0, w-1
+	local minY, maxY = 0, h-1
+	if puzzle.wrapx then
+		local extraX = math.ceil(cx / (tilesize - 1))
+		minX = -extraX
+		maxX = maxX + extraX
+	end
+	if puzzle.wrapy then
+		local extraY = math.ceil(cx / (tilesize - 1))
+		minY = -extraY
+		maxY = maxY + extraY
+	end
+
+	for y=minY, maxY do
+		for x=minX, maxX do
 			local tile, state = puzzleGet(x, y)
 			local px, py = puzzleQuadToPx(x, y)
 
@@ -301,8 +385,8 @@ function puzzleDraw()
 			end
 		end
 	end
-	for y=0, h-1 do
-		for x=0, w-1 do
+	for y=minY, maxY do
+		for x=minX, maxX do
 			local tile, state = puzzleGet(x, y)
 			local px, py = puzzleQuadToPx(x, y)
 			if state ~= "invisible" and state ~= "empty" then
