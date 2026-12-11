@@ -188,6 +188,5 @@ def pathfindMany(grid, initial, shelters):
 prod = 1
 for i, (grid, robots, shelters) in enumerate(zones):
 	cheapest = pathfindMany(grid, robots, shelters)
-	print(cheapest)
 	prod *= cheapest
 print(prod)
